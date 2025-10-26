@@ -3,89 +3,59 @@
 use rand::Rng; // at top 
 use std::cmp::Ordering;
 
-///  Given low and high (inclusive), randomly guesses a number
-/// 
-/// ##  Arguments
-/// * low, high range (integers)
-/// 
-/// ## Returns
-/// * random guess (integer)
-/// 
-/// ## Test Case
-/// `cargo test make_random_guess_bounds_and_diversity`
-/// This uses Rust's rand crate to generate a number in the given range.
+/// Generates a random guess within a given range.
+///
+/// # Arguments
+/// * `low` - The lower bound of the range (inclusive)
+/// * `high` - The upper bound of the range (inclusive)
+///
+/// # Returns
+/// * A random integer between `low` and `high`
 
 pub fn make_random_guess(low: i32, high: i32) -> i32 {
-    let mut rng = rand::thread_rng();
-    rng.gen_range(low..=high) 
+    let mut rng = rand::thread_rng(); // Create a random number generator
+    rng.gen_range(low..=high) // Return a random number within the range
 
 }
 
-/// Guess "intelligently" between low and high.
-/// 
-/// ##  Arguments
-/// * low, high range (integers)
-/// 
-/// ## Returns
-/// * guess (integer)
-/// 
-/// ## Test Case
-/// `cargo test make_good_guess_test_cases``
-/// Makes a "good" guess by choosing the midpoint between `low` and `high`.
+/// Makes a "smart" guess by picking the midpoint of the range.
+/// This mimics a binary search strategy.
+///
+/// # Arguments
+/// * `low` - Current lower bound
+/// * `high` - Current upper bound
+///
+/// # Returns
+/// * The midpoint value between `low` and `high`
 
 pub fn make_good_guess(low: i32, high: i32) -> i32 {
 
     use rand::Rng;
-    (low+high)/2
+    (low+high)/2 // Return the midpoint
 
-    /* TODO: Remove these comments
-    return // TODO: Complete this line -- loop up binary search as a hint
     */
 }
 
-/// Update the guessing range of new possible values. 
-/// 
-/// Should return a tuple (new low, new high)
-/// 
-/// ## Arguments
-/// * guess (integer) -- the last guess that was made
-/// * response (string slice) -- the hint based on the guess: "lower", "higher", "correct"
+/// Updates the guessing range based on the response to the last guess.
 ///
-/// ### Returns
-/// * A tuple (new_low, new_high) each integer
-/// 
-/// ### Test Case
-/// `cargo test update_range_test_cases`
-/// Updates the guessing range after receiving feedback from the secret-keeper.
+/// # Arguments
+/// * `guess` - The last number guessed
+/// * `response` - Feedback: "higher", "lower", or "correct"
+/// * `low` - Current lower bound
+/// * `high` - Current upper bound
+///
+/// # Returns
+/// * A tuple of the updated (low, high) bounds
 
 pub fn update_range(guess: i32, response: &str, low: i32, high: i32) -> (i32, i32) {
 
     match response {
-        "higher" => (guess +1, high),
-        "lower" => (low, guess-1),
-        "correct" => (low, high),
-        _ => (low, high),
+        "higher" => (guess +1, high), // Secret is higher → shift low up
+        "lower" => (low, guess-1), // Secret is lower → shift high down
+        "correct" => (low, high), // No change if guess is correct
+        _ => (low, high), // Default case (invalid response)
     }
-    // TODO: Complete this line
-
-    /* TODO: Remove these comments
-    match response {
-        "higher" => {
-            let new_low = // TODO: Complete this line
-            (new_low, high)
-        }
-        "lower" => {
-            let new_high =   // TODO: Complete this line
-            (low, new_high)
-        }
-        "correct" => {
-            (low, high)
-        }
-        _ => {  // catch all
-            (low, high)
-        }
-    }
-    */
+ 
 }
 
 /// Randomly generate a secret number between the min and max (inclusive)
@@ -104,16 +74,15 @@ pub fn generate_secret_number(min: i32, max: i32) -> i32 {
     rng.gen_range(min..=max)
 }
 
-    /* TODO: Remove these comments
-    return  // TODO: Complete this line.
-    */
 
-
-/// Based on guess return hint of "higher", "lower", or "correct"
-/// 
-/// ### Test Case
-/// `cargo test give_response_to_guess_test_cases`
-/// Compares the guess to the secret number and returns feedback:
+/// Compares the guess with the secret number and returns feedback.
+///
+/// # Arguments
+/// * `guess` - The number being guessed
+/// * `secret_number` - The target number
+///
+/// # Returns
+/// * A string: "higher", "lower", or "correct"
 pub fn give_response_to_guess(guess: i32, secret_number: i32) -> String {
     
     if guess < secret_number {
@@ -124,33 +93,27 @@ pub fn give_response_to_guess(guess: i32, secret_number: i32) -> String {
         return "correct".to_string()
     }
 
-    /* TODO: Remove these comments
-    return match guess.cmp(&secret_number) {
-        Ordering::Less =>  // TODO: Complete this line
-        Ordering::Greater => // TODO: Complete this line
-        Ordering::Equal =>   // TODO: Complete this line
-    }
-    */
 }
 
-/// Play the full guessing game with the `make_good_guess` function
-/// 
-///  (generate number and run guessing strategy) 
-/// 
-/// ### Test Case
-/// `cargo test play_game_with_good_guesser_num_rounds`
-/// Plays the guessing game using the midpoint ("good") strategy.
+/// Plays a full guessing game using the midpoint (good) strategy.
+///
+/// # Arguments
+/// * `min` - Minimum possible number
+/// * `max` - Maximum possible number
+///
+/// # Returns
+/// * Number of guesses taken to reach the correct number
 pub fn play_game_with_good_guesser(min: i32, max: i32) -> i32 {
     
-    let secret= generate_secret_number(min, max);
+    let secret= generate_secret_number(min, max);  // Secret number
     let mut low = min;
     let mut high = max;
     let mut guesses = 0;
 
     loop {
-        guesses +=1; 
-        let guess = make_good_guess(low, high);
-        let response =  give_response_to_guess(guess,secret);
+        guesses +=1; // Increment guess count
+        let guess = make_good_guess(low, high); // Make midpoint guess
+        let response =  give_response_to_guess(guess,secret); // Get feedback
         
         if response == "correct" {
             break;
@@ -160,32 +123,18 @@ pub fn play_game_with_good_guesser(min: i32, max: i32) -> i32 {
         high = new_high;
     }
 
-    guesses 
-    /* TODO: Remove these comments
-    let secret_number = generate_secret_number(min, max);
+    guesses // Return total number of guesses
 
-    let mut guess: i32;
-    let mut low = min;
-    let mut high = max;
-    let mut steps = 0;
-
-    // TODO: Make a loop that counts the number iterations, makes a guess
-    // using the `make_good_gues` function, gives a hint, checks if it is
-    // correct and returns with the number of steps, otherwise updates the
-    // range.
-
-    
-
-    */
 }
 
-/// Play the full guessing game with the `make_random_guess` function
-/// 
-/// (generate number and run guessing strategy)
-/// 
-/// ### Test
-/// `cargo test play_game_with_random_guesser_num_rounds`
-/// Plays the guessing game using the random strategy.
+/// Plays a full guessing game using random guesses.
+///
+/// # Arguments
+/// * `min` - Minimum possible number
+/// * `max` - Maximum possible number
+///
+/// # Returns
+/// * Number of guesses taken to find the correct number
 
 pub fn play_game_with_random_guesser(min: i32, max: i32) -> i32 {
     
@@ -196,35 +145,32 @@ pub fn play_game_with_random_guesser(min: i32, max: i32) -> i32 {
 
     loop {
         guesses += 1;
-        let guess = make_random_guess(low, high);
-        let response = give_response_to_guess(guess, secret);
+        let guess = make_random_guess(low, high); // Random guess
+        let response = give_response_to_guess(guess, secret); // Feedback
 
         if response == "correct" {
-            break;
+            break; // Found the secret number
         }
 
+        // Adjust guessing range based on feedback
         let (new_low, new_high) = update_range(guess, &response, low, high);
         low = new_low;
         high = new_high;
     }
-    guesses
-    /* TODO: Remove these comments
-    let secret_number = generate_secret_number(min, max);
+    guesses  // Return total number of guesses
 
-    let mut guess: i32;
-    let mut low = min;
-    let mut high = max;
-    let mut steps = 0;
-
-    // TODO: Make a similar loop as the previous function but uses the
-    // `make_random_guess` function.
-    */
 }
 
-/// Compare the two guessing strategies over multiple games
-/// 
-/// ### Return
-/// * (average of good guesser, average of random guesser)
+
+/// Runs multiple rounds of both strategies and compares their average performance.
+///
+/// # Arguments
+/// * `min` - Minimum number for range
+/// * `max` - Maximum number for range
+/// * `num_rounds` - Number of games to simulate
+///
+/// # Returns
+/// * A tuple: (average guesses for good strategy, average guesses for random strategy)
 /// Runs multiple rounds of the game with both strategies:
 pub fn run_strategy_comparisons(min: i32, max: i32, num_rounds: usize) -> (f64, f64) {
     
@@ -239,22 +185,7 @@ pub fn run_strategy_comparisons(min: i32, max: i32, num_rounds: usize) -> (f64, 
         total_good as f64 / num_rounds as f64,
         total_random as f64 / num_rounds as f64,
     )
-
-
-    /* TODO: Remove these comments
-    let mut cumulative_good_steps = 0;
-    let mut cumulative_random_steps = 0;
-
-    for _ in 0..num_rounds {
-        // TODO: call each guess and accumulate the number of steps
-        
-    }
-
-    let avg_good = // TODO: Calculate the average
-    let avg_random = // TODO: Calculate the average
-
-    (avg_good, avg_random)
-    */
+    // Compute and return averages
     
     }
 
